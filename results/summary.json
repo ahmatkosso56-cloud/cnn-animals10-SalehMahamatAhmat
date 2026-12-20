@@ -1,0 +1,133 @@
+{
+  "debug": false,
+  "device": "Tesla T4",
+  "dataset_version": "inconnue (relever sur Kaggle)",
+  "excluded": {
+    "doublon_meme_classe": 772,
+    "doublon_etiquettes_contradictoires": 2
+  },
+  "best_lr": {
+    "A1": 0.03,
+    "A2": 0.001,
+    "B1": 0.01,
+    "B2": 0.0003
+  },
+  "experiments": {
+    "A1": {
+      "optimizer": "SGD",
+      "lr": 0.03,
+      "epochs_run": 15,
+      "best_epoch": 15,
+      "best_val_f1_macro": 0.8625,
+      "best_val_accuracy": 0.8733,
+      "final_gap_f1": 0.0176,
+      "trainable_params": 2347178,
+      "total_time_s": 2452.8667,
+      "mean_epoch_time_s": 163.48
+    },
+    "A2": {
+      "optimizer": "AdamW",
+      "lr": 0.001,
+      "epochs_run": 15,
+      "best_epoch": 15,
+      "best_val_f1_macro": 0.8616,
+      "best_val_accuracy": 0.8735,
+      "final_gap_f1": 0.0196,
+      "trainable_params": 2347178,
+      "total_time_s": 2465.1825,
+      "mean_epoch_time_s": 164.2936
+    },
+    "B1": {
+      "optimizer": "SGD",
+      "lr": 0.01,
+      "epochs_run": 15,
+      "best_epoch": 12,
+      "best_val_f1_macro": 0.9728,
+      "best_val_accuracy": 0.9753,
+      "final_gap_f1": 0.0261,
+      "trainable_params": 8398858,
+      "total_time_s": 2313.6379,
+      "mean_epoch_time_s": 154.1484
+    },
+    "B2": {
+      "optimizer": "AdamW",
+      "lr": 0.0003,
+      "epochs_run": 15,
+      "best_epoch": 12,
+      "best_val_f1_macro": 0.974,
+      "best_val_accuracy": 0.9759,
+      "final_gap_f1": 0.0264,
+      "trainable_params": 8398858,
+      "total_time_s": 2449.6356,
+      "mean_epoch_time_s": 163.2315
+    }
+  },
+  "selected": {
+    "A": "A1",
+    "B": "B2"
+  },
+  "test": {
+    "A1": {
+      "loss": 0.3978,
+      "accuracy": 0.8667,
+      "precision_macro": 0.8598,
+      "recall_macro": 0.8496,
+      "f1_macro": 0.8532
+    },
+    "B2": {
+      "loss": 0.104,
+      "accuracy": 0.9751,
+      "precision_macro": 0.9732,
+      "recall_macro": 0.9727,
+      "f1_macro": 0.9729
+    }
+  },
+  "test_f1_per_class": {
+    "A1": {
+      "Chien": 0.877,
+      "Cheval": 0.863,
+      "Éléphant": 0.877,
+      "Papillon": 0.863,
+      "Poule": 0.914,
+      "Chat": 0.834,
+      "Vache": 0.797,
+      "Mouton": 0.77,
+      "Araignée": 0.912,
+      "Écureuil": 0.824
+    },
+    "B2": {
+      "Chien": 0.971,
+      "Cheval": 0.968,
+      "Éléphant": 0.979,
+      "Papillon": 0.979,
+      "Poule": 0.982,
+      "Chat": 0.956,
+      "Vache": 0.966,
+      "Mouton": 0.961,
+      "Araignée": 0.99,
+      "Écureuil": 0.977
+    }
+  },
+  "top_confusions": {
+    "A1": [
+      "Papillon->Araignée:40",
+      "Chien->Chat:36",
+      "Cheval->Vache:23",
+      "Écureuil->Araignée:23",
+      "Chien->Cheval:17",
+      "Vache->Mouton:16",
+      "Mouton->Chien:15",
+      "Mouton->Vache:15"
+    ],
+    "B2": [
+      "Chien->Chat:8",
+      "Cheval->Chien:6",
+      "Vache->Cheval:5",
+      "Araignée->Papillon:4",
+      "Mouton->Chien:4",
+      "Mouton->Éléphant:4",
+      "Chien->Cheval:4",
+      "Chat->Chien:4"
+    ]
+  }
+}

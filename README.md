@@ -71,7 +71,7 @@ avec les instructions ci-dessous.
   dossier `raw-img/`, un sous-dossier par classe, noms en italien.
 - **Version et date de téléchargement :** version 2 (12 décembre 2019), version courante
   affichée par Kaggle, chargée le 20 décembre 2026. Colab a fourni sa copie en cache, dont le
-  chemin n'indique pas de numéro : `dataset_info.json` porte donc la mention « inconnue ».
+  chemin n'indique pas de numéro : la version a été relevée sur la page Kaggle.
 - **Téléchargement :** le notebook cherche le corpus dans cet ordre :
   1. la variable d'environnement `ANIMALS10_ROOT`, qui pointe vers `raw-img` ;
   2. `data/animals10/raw-img/`, pour un téléchargement manuel depuis Kaggle, archive
@@ -167,7 +167,7 @@ Tout le travail est dans `notebook.ipynb`. Il suffit de l'exécuter **de haut en
      uniquement pour tester le code ; les résultats vont alors dans `results/debug/` ;
    - `RUN_LR_SEARCH = True`, `SKIP_DONE = True` ;
    - `RUN_ABLATION`, `RUN_EXTRA_SEEDS` : approfondissements facultatifs.
-3. *Exécution → Tout exécuter*. Les sections s'enchaînent dans cet ordre :
+3. *Exécution → Tout exécuter* (environ 3 h 20 sur un GPU T4). Les sections s'enchaînent dans cet ordre :
    - 1–5 : données, audit, partitions, transformations (exercices 1–4) ;
    - R1 : configuration ; R2–R3 : modèles ; R4 : fonctions d'entraînement ;
    - R5 : recherche du learning rate ; R6 : les 4 entraînements ; R7–R8 : courbes et tableau ;
@@ -176,6 +176,11 @@ Tout le travail est dans `notebook.ipynb`. Il suffit de l'exécuter **de haut en
 4. En cas de déconnexion, relancer *Tout exécuter*. Les essais terminés sont relus, et un
    essai interrompu repart **de zéro**.
 5. Copier `artifacts/` et `results/` du Drive vers le dépôt avant de pousser.
+
+**Pour reproduire à partir de ce dépôt :** copier `artifacts/split.csv` dans le dossier de travail
+pour réutiliser exactement les mêmes partitions (sinon, elles sont recalculées avec la même graine).
+Mettre `SKIP_DONE = False` pour refaire aussi la recherche du learning rate au lieu de relire
+`results/lr_search/`.
 
 En local, avec un GPU, la procédure est la même : installer `requirements.txt`, placer les
 données dans `data/animals10/raw-img/` (ou définir `ANIMALS10_ROOT`), puis lancer Jupyter.
@@ -210,11 +215,31 @@ figures sont dans [`results/figures/`](results/figures/).
 
 ### Expériences (validation)
 
-[à compléter : copier le tableau de `results/experiments.md`]
+| Exp. | Optimiseur | LR | Weight decay | Params entraînables | Meilleure époque | F1 macro val | Accuracy val | Durée |
+|---|---|---|---|---|---|---|---|---|
+| **A1** (retenu) | SGD | 0,03 | 5·10⁻⁴ | 2 347 178 | 15/15 | **0,8625** | 0,8733 | 40,9 min |
+| A2 | AdamW | 0,001 | 0,01 | 2 347 178 | 15/15 | 0,8616 | 0,8735 | 41,1 min |
+| B1 | SGD | 0,01 | 5·10⁻⁴ | 8 398 858 | 12/15 | 0,9728 | 0,9753 | 38,6 min |
+| **B2** (retenu) | AdamW | 0,0003 | 0,01 | 8 398 858 | 12/15 | **0,9740** | 0,9759 | 40,8 min |
 
 ### Test final des deux modèles sélectionnés
 
-[à compléter : copier le tableau de `results/test_metrics.md`]
+3 811 images, identiques pour les deux modèles :
+
+| Modèle | Loss | Accuracy | Précision macro | Rappel macro | F1 macro | Erreurs |
+|---|---|---|---|---|---|---|
+| A1, CNN de zéro | 0,398 | 0,867 | 0,860 | 0,850 | 0,853 | 508 |
+| **B2, ResNet-18** | **0,104** | **0,975** | **0,973** | **0,973** | **0,973** | **95** |
+| Référence : toujours « Chien » | – | 0,189 | 0,019 | 0,100 | 0,032 | 3 089 |
+
+F1 par classe :
+
+| Modèle | Chien | Cheval | Éléphant | Papillon | Poule | Chat | Vache | Mouton | Araignée | Écureuil |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | 0,877 | 0,863 | 0,877 | 0,863 | 0,914 | 0,834 | 0,797 | 0,770 | 0,912 | 0,824 |
+| B2 | 0,971 | 0,968 | 0,979 | 0,979 | 0,982 | 0,956 | 0,966 | 0,961 | 0,990 | 0,977 |
+
+![Matrices de confusion sur le test](results/figures/matrices_confusion_test.png)
 
 ### Figures principales
 
@@ -225,17 +250,36 @@ figures sont dans [`results/figures/`](results/figures/).
 
 ## 9. Analyse
 
-[à compléter après l'exécution : 2–3 paragraphes. Traiter la vitesse de convergence, le
-surapprentissage, les classes difficiles, l'effet de l'optimiseur et le compromis
-performance/coût, en séparant observations et hypothèses. Voir le notebook, section R13.]
+Analyse complète et erreurs commentées : notebook, sections R10 et R13.
+
+![Comparaison des quatre expériences](results/figures/comparaison_validation.png)
+
+**Convergence et surapprentissage.** Après une seule époque, les ResNet-18 atteignent déjà un F1
+macro de validation de 0,96, alors que les CNN de zéro finissent à 0,86 après 15 époques. Les CNN
+ne surapprennent pas nettement (écart train − validation inférieur à 2 points) et progressaient
+encore un peu à la dernière époque. Les ResNet-18 retiennent presque parfaitement le train (0,999
+contre 0,973 en validation), mais leur loss de validation reste stable.
+
+**Optimiseur et classes difficiles.** SGD et AdamW arrivent au même niveau : l'écart est
+d'environ 0,1 point dans chaque famille, et pas dans le même sens. Une seule graine ne permet pas
+de les départager. AdamW donne une courbe plus régulière pour le CNN. Mouton, Vache, Écureuil et
+Chat sont les classes les plus difficiles pour A1, et c'est là que le transfert apporte le plus
+(+19 points pour Mouton). Parmi les 10 erreurs les plus confiantes de B2, 8 viennent d'images
+mal étiquetées, hors sujet ou montrant deux animaux.
+
+**Performance et coût.** B2 fait 5 fois moins d'erreurs que A1 pour la même durée d'entraînement.
+*Hypothèse :* le temps est surtout limité par le décodage des images sur les 2 cœurs du CPU. Le
+transfert est donc nettement préférable ici ; le CNN de zéro garde l'avantage d'être 4,8 fois
+plus petit.
 
 ## 10. Limites et pistes d'amélioration
 
 **Limites :**
-- Une seule graine et un seul split, sans intervalle de confiance. Les petites classes ont
-  environ 220 images de test, donc quelques images font varier leur F1 de plusieurs points.
+- Une seule graine et un seul split : la variabilité entre entraînements n'est pas mesurée.
+- Les classes rares ont peu d'images de test (210 pour Éléphant).
+- Le dataset contient des étiquettes fausses, y compris dans le test.
 - La recherche du learning rate est courte (2 époques sur 30 % du train).
-- La détection des quasi-doublons est heuristique.
+- La détection des quasi-doublons est heuristique et n'a été vérifiée à l'œil que sur quelques groupes.
 - ImageNet contient des classes proches des nôtres, ce qui favorise le transfert.
 
 **Pistes d'amélioration :**
