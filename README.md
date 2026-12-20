@@ -248,6 +248,20 @@ F1 par classe :
 - Matrices de confusion du test : `results/figures/matrices_confusion_test.png`
 - Erreurs commentées : `results/figures/erreurs_test_*.png`
 
+### Approfondissement : ablation courte du fine-tuning
+
+Essais courts uniquement (2 époques sur 30 % du train, AdamW, validation), avec le même protocole
+pour les deux modèles. L'entraînement complet de B3 n'a pas été réalisé.
+
+| Modèle | Couches entraînées | Params entraînables | F1 macro val selon le LR | Meilleur F1 |
+|---|---|---|---|---|
+| B2 | `layer4` + tête | 8 398 858 | 10⁻⁴ : 0,947 ; **3·10⁻⁴ : 0,958** ; 10⁻³ : 0,948 | **0,958** |
+| B3 | tête seule | 5 130 | 10⁻³ : 0,928 ; 3·10⁻³ : 0,948 ; **10⁻² : 0,950** | 0,950 |
+
+Entraîner la tête seule ne fait perdre que 0,8 point : l'essentiel du gain semble venir des poids
+ImageNet. Le meilleur learning rate de B3 est en bord de grille, et il n'y a qu'une seule graine :
+ce résultat reste indicatif.
+
 ## 9. Analyse
 
 Analyse complète et erreurs commentées : notebook, sections R10 et R13.
