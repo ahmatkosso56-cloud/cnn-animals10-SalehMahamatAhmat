@@ -246,7 +246,7 @@ F1 par classe :
 - Courbes train/validation : `results/figures/courbes_train_val.png`
 - Comparaison des validations : `results/figures/comparaison_validation.png`
 - Matrices de confusion du test : `results/figures/matrices_confusion_test.png`
-- Erreurs commentées : `results/figures/erreurs_test_*.png`
+- Erreurs de test : `results/figures/erreurs_test_*.png` (commentées dans le notebook, section R10)
 
 ### Approfondissement : ablation courte du fine-tuning
 
