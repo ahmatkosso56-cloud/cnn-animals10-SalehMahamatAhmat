@@ -1,0 +1,15 @@
+data/
+*.zip
+*.pt
+*.pth
+checkpoints/
+runs/
+wandb/
+.ipynb_checkpoints/
+.env
+kaggle.json
+
+# Fichiers locaux supplémentaires
+__pycache__/
+results/debug/
+.DS_Store

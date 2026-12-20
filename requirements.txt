@@ -1,0 +1,12 @@
+# PyTorch / torchvision : installer la paire adaptée à la machine (CPU/CUDA)
+# selon https://pytorch.org/get-started/locally/ — déjà présents sur Google Colab.
+torch>=2.3
+torchvision>=0.18
+numpy
+pandas
+matplotlib
+Pillow
+scikit-learn
+kagglehub
+tqdm
+jupyter
