@@ -6,7 +6,7 @@
 
 [![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahmatkosso56-cloud/cnn-animals10-SalehMahamatAhmat/blob/main/notebook.ipynb)
 
-**Vidéo de présentation (7–10 min) :** https://drive.google.com/drive/folders/13k7mJroHikIJYm0LARE0_CEwivacYmNa?usp=drive_link
+**Vidéo de présentation (7–10 min) :** https://drive.google.com/drive/folders/13k7mJroHikIJYm0LARE0_CEwivacYmNa?usp=sharing
 
 ---
 
